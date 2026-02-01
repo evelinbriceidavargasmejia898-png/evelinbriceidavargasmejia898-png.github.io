@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Asistencia Catequesis 2026 - Primera Comunión</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#fbc2eb,#a6c1ee);
+  padding:20px;
+}
+h1{text-align:center;color:#2c2c54}
+.formulario{
+  background:#ffffffcc;
+  padding:15px;
+  border-radius:12px;
+  text-align:center;
+  margin-bottom:20px;
+}
+input,select,button{
+  padding:10px;margin:5px;border-radius:8px;border:1px solid #ccc
+}
+button{background:#706fd3;color:white;border:none;cursor:pointer}
+button:hover{background:#474787}table{ width:100%;border-collapse:collapse;background:white; margin-bottom:30px;border-radius:12px;overflow:hidden } th{background:#34ace0;color:white;padding:10px} td{border:1px solid #ddd;padding:8px;text-align:center} .P{background:#c7f9cc;font-weight:bold} .A{background:#ffccd5;font-weight:bold} </style>
+
+</head>
+<body><h1>📘 Asistencia Catequesis 2026<br>Primera Comunión</h1><div class="formulario">
+  <input type="text" id="nombre" placeholder="Nombre del niño/a">
+  <select id="mes">
+    <option>Enero</option><option>Febrero</option><option>Marzo</option>
+    <option>Abril</option><option>Mayo</option><option>Junio</option>
+    <option>Julio</option><option>Agosto</option><option>Septiembre</option>
+    <option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+  </select>
+  <select id="domingo">
+    <option value="0">Domingo 1</option>
+    <option value="1">Domingo 2</option>
+    <option value="2">Domingo 3</option>
+    <option value="3">Domingo 4</option>
+    <option value="4">Domingo 5</option>
+  </select>
+  <select id="asistencia">
+    <option value="P">P</option>
+    <option value="A">A</option>
+  </select>
+  <button onclick="agregar()">Agregar</button>
+  <button onclick="borrarTodo()">Borrar todo</button>
+</div><div id="contenido"></div><script>
+function cargar(){
+  const data = JSON.parse(localStorage.getItem('catequesis2026')) || {};
+  const cont = document.getElementById('contenido');
+  cont.innerHTML='';
+
+  for(const mes in data){
+    const h2=document.createElement('h2');
+    h2.textContent='📅 '+mes;
+    cont.appendChild(h2);
+
+    const tabla=document.createElement('table');
+    tabla.innerHTML=`
+      <tr>
+        <th>Nombre</th>
+        <th>Dom 1</th><th>Dom 2</th><th>Dom 3</th><th>Dom 4</th><th>Dom 5</th>
+      </tr>`;
+
+    for(const nombre in data[mes]){
+      const fila=tabla.insertRow();
+      fila.insertCell().textContent=nombre;
+      for(let i=0;i<5;i++){
+        const c=fila.insertCell();
+        const v=data[mes][nombre][i]||'';
+        c.textContent=v;
+        c.className=v;
+      }
+    }
+    cont.appendChild(tabla);
+  }
+}
+
+function agregar(){
+  const nombre=document.getElementById('nombre').value.trim();
+  const mes=document.getElementById('mes').value;
+  const dom=parseInt(document.getElementById('domingo').value);
+  const asis=document.getElementById('asistencia').value;
+
+  if(nombre===''){alert('Escribe un nombre');return;}
+
+  const data=JSON.parse(localStorage.getItem('catequesis2026'))||{};
+  if(!data[mes]) data[mes]={};
+  if(!data[mes][nombre]) data[mes][nombre]=['','','','',''];
+
+  data[mes][nombre][dom]=asis;
+  localStorage.setItem('catequesis2026',JSON.stringify(data));
+
+  document.getElementById('nombre').value='';
+  cargar();
+}
+
+function borrarTodo(){
+  if(confirm('¿Borrar toda la asistencia?')){
+    localStorage.removeItem('catequesis2026');
+    cargar();
+  }
+}
+
+cargar();
+</script></body>
+</html>
